@@ -1,0 +1,44 @@
+# FinAnalyzeNet Configuration
+
+data:
+  data_dir: "data/"
+  instruments: ["SP500", "NASDAQ", "FTSE100", "N225", "EUROSTOXX"]
+  start_date: "2000-01-01"
+  end_date: "2023-12-31"
+  seq_len: 60
+  forecast_horizons: [1, 5, 20]
+
+model:
+  tcn:
+    num_blocks: 6
+    kernel_size: 3
+    filters: 64
+    dilation_factors: [1, 2, 4, 8, 16, 32]
+  lstm:
+    num_layers: 3
+    hidden_sizes: [256, 128, 64]
+    dropout: 0.2
+  attention:
+    num_heads: 8
+    key_dim: 64
+  fusion:
+    gate_activation: "sigmoid"
+
+training:
+  batch_size: 64
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 1e-5
+  early_stopping_patience: 10
+  gradient_clip_norm: 1.0
+  loss_weights: [1.0, 0.5, 0.01, 0.1]
+  device: "cuda"
+
+evaluation:
+  metrics: ["rmse", "mae", "mape", "dir_acc", "crps"]
+  var_backtest: True
+  var_alpha: 0.05
+  var_window: 500
+  sharpe_ratio: True
+
+seed: 42
